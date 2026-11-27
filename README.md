@@ -1,23 +1,32 @@
-# Flappy Bird
+# الطائر الصغير
 
-An illustrated, single-player arcade game. Anonymous visitors can play instantly;
-Freebuff users can put their best flight on the shared leaderboard. The game is
-branded **Little wings** with locally bundled Fraunces and DM Sans fonts, a coral
-bird, sculpted pipes, and a layered canvas landscape. No external image or font
-requests are required.
+لعبة أركيد مصوّرة للاعب واحد بواجهة عربية كاملة من اليمين إلى اليسار. يلعب الزائر
+مباشرة بلا تسجيل، ويمكن لمستخدمي Freebuff حفظ أفضل رحلة في لوحة متصدرين مشتركة.
+كل الرسوم مرسومة بالكود على Canvas، والخطوط مضمّنة محليًا، ولا يحتاج التشغيل إلى أي
+طلب خارجي لصور أو خطوط.
 
-## Run
+- **الاسم:** «الطائر الصغير» عنوان الصفحة والعنوان الرئيسي داخل اللعبة، و«أجنحة صغيرة»
+  اسم العلامة في ترويسة الموقع. الاسم الافتراضي للاعب في لوحة المتصدرين «طائر صغير».
+- **الخطوط:** `Cairo Variable` لنصوص الواجهة، و`Alexandria Variable` للعناوين والأرقام
+  الكبيرة، من حزمتَي `@fontsource-variable/cairo` و`@fontsource-variable/alexandria`.
+  المتغيّران `--font-body` و`--font-display` في `src/style.css` هما المرجع الوحيد لهما.
+- **الاتجاه:** `<html lang="ar" dir="rtl">`، والتنسيقات تستخدم خصائص منطقية
+  (`padding-inline`, `inset-inline-end`, `margin-inline-start`) حتى تنعكس الواجهة مع
+  الاتجاه، ولا يوجد `letter-spacing` سالب يفصل الحروف العربية. التوسيط الأفقي للنتيجة
+  والتنبيهات متماثل ولا يتأثر بالاتجاه، لذلك يبقى `left: 50%` مقصودًا هناك.
+
+## التشغيل
 
 ```sh
 bun install
 bun run dev
 ```
 
-Open the printed loopback URL. Space, arrow up, a pointer click or a touch flaps;
-Escape or P pauses. Leaving the tab pauses automatically. Resume counts down
-before restoring the exact simulation state. Sound is opt-in, and fullscreen is
-shown only where supported. The layout fills the viewport without page scrolling;
-only a long leaderboard scrolls inside its dialog.
+افتح عنوان loopback المطبوع. المسافة أو السهم الأعلى أو النقر أو اللمس تُطير الطائر،
+و`Escape` أو `P` توقف اللعبة مؤقتًا. مغادرة التبويب توقف اللعب تلقائيًا، والاستئناف
+يعدّ تنازليًا ثم يعيد حالة المحاكاة نفسها بدقة. الصوت اختياري ومغلق افتراضيًا، وملء
+الشاشة يظهر فقط حيث يدعمه المتصفح. التخطيط يملأ نافذة العرض دون تمرير الصفحة؛ فقط
+لوحة المتصدرين الطويلة تُمرَّر داخل نافذتها.
 
 ```sh
 bun run typecheck
@@ -25,91 +34,84 @@ bun test tests
 bun run build
 ```
 
-Use the repository's pinned Bun when working inside the monorepo. This project is
-standalone, with its own lockfile; it does not import other repo packages.
+هذا المشروع مستقل بلوكفايل خاص به، ولا يستورد حزمًا من مستودعات أخرى.
 
-## Optional Freebuff sign-in
+## تسجيل الدخول الاختياري بـ Freebuff
 
-Read `node_modules/@freebuff/auth/AGENTS.md`. Register a new project and use its
-own client, never another template's registration. In Freebuff Sites, provision
-auth with `sites_enable_auth`; deployment injects the existing public bindings
-`FREEBUFF_CLIENT_ID`, `FREEBUFF_ISSUER`, and `APP_ORIGIN`. No auth secret is needed.
-The SDK runs before the SPA and owns `/auth/freebuff/*`.
+اقرأ `node_modules/@freebuff/auth/AGENTS.md`. سجّل مشروعًا جديدًا واستخدم عميله
+الخاص، لا تسجيل قالب آخر. في Freebuff Sites فعّل المصادقة عبر `sites_enable_auth`،
+والنشر يضخّ الربطات العامة `FREEBUFF_CLIENT_ID` و`FREEBUFF_ISSUER` و`APP_ORIGIN`.
+لا حاجة إلى أي سر للمصادقة. يعمل SDK قبل التطبيق ويملك مسار `/auth/freebuff/*`.
 
-For standalone hosting, register with the creator's Freebuff CLI login:
+عند الاستضافة المستقلة سجّل بحساب منشئ المشروع في Freebuff CLI:
 
 ```sh
-bunx @freebuff/auth register --project your-flappy-bird --name "Little wings" \
+bunx @freebuff/auth register --project your-flappy-bird --name "الطائر الصغير" \
   --environment production \
   --redirect-uri https://your-site.example/auth/freebuff/callback
 ```
 
-Use a separate development client for loopback, following `.env.example`.
-`APP_ORIGIN` must be the configured canonical origin, never an arbitrary request
-host. Missing auth configuration leaves the game anonymous and hides sign-in;
-it never creates a fake signed-in development identity. The Worker rejects
-anonymous score writes regardless of client UI.
+استخدم عميل تطوير منفصلًا للـ loopback كما في `.env.example`. يجب أن يكون `APP_ORIGIN`
+هو الأصل المعتمد، لا مضيف الطلب الفعلي. غياب إعداد المصادقة يُبقي اللعبة مجهولة ويخفي
+زر الدخول؛ ولا يخلق هوية تطوير وهمية مسجّلة. الـ Worker يرفض كتابة النتائج المجهولة
+مهما كان شكل الواجهة.
 
-Signing in applies to subsequent flights. Anonymous scores remain a personal
-best on that device; they are not retroactively uploaded. The public board
-contains the top 20 personal bests and display names, never emails or account IDs.
-A zero-score completed flight is valid. Ties retain their original achievement
-order. A signed-in player's failed save exposes a retry action on the result.
+تسجيل الدخول يسري على الرحلات التالية. نتائج الزائر تبقى أفضل نتيجة شخصية على ذلك
+الجهاز ولا تُرفع بأثر رجعي. اللوحة العامة تعرض أفضل 20 نتيجة شخصية وأسماء العرض فقط،
+دون بريد أو معرّفات حساب. الرحلة المنتهية بنتيجة صفر نتيجة صحيحة. التعادل يحفظ ترتيب
+تحقيقه. وفشل حفظ نتيجة لاعب مسجّل يُظهر زر إعادة محاولة في شاشة النتيجة.
 
-## Storage and score verification
+## التخزين والتحقق من النتائج
 
-Provision Cloudflare D1 as `DB`. Local Vite/workerd creates a local database using
-`wrangler.jsonc`; deployed bindings come from the platform. The standalone Worker
-creates its small SQLite schema on first API use, like the existing templates.
-This template never accesses the platform's Postgres or Convex databases.
+وفّر Cloudflare D1 باسم `DB`. Vite/workerd ينشئ قاعدة محلية عبر `wrangler.jsonc`،
+والربطات عند النشر تأتي من المنصة. الـ Worker المستقل ينشئ مخططه الصغير عند أول
+استخدام لواجهة API. هذا القالب لا يصل إلى قواعد Postgres أو Convex الخاصة بالمنصة.
 
-- `leaderboard`: one best score per verified `user.sub`.
-- `runs`: random course seed, owning user, start time, and consumption time.
-- A signed-in flight obtains its seed from the Worker. It submits only the run ID,
-  fixed-step duration, and flap ticks. The Worker replays the shared simulation;
-  it does not trust a claimed score, user ID, or name.
-- Runs expire after 30 minutes, allowing pauses. Old runs are cleaned in bounded
-  batches. Rapid starts, oversized bodies, invalid flap timing, unfinished replays,
-  and runs faster than wall-clock time are refused.
-- The single-use update and best-score upsert run in one D1 transaction. Retries
-  are idempotent, and a lower score cannot overwrite a higher score.
-- Authenticated mutations require a same-origin request. Personalized responses
-  are private and uncached. No credentials enter the browser's storage.
+- `leaderboard`: أفضل نتيجة واحدة لكل `user.sub` موثّق.
+- `runs`: بذرة المسار العشوائية، صاحبها، وقت البداية، ووقت الاستهلاك.
+- الرحلة المسجّلة تأخذ بذرتها من الـ Worker، وترسل معرّف الرحلة ومدة الخطوات الثابتة
+  ولحظات الطيران فقط. الـ Worker يعيد تشغيل المحاكاة المشتركة، ولا يثق بنتيجة أو معرّف
+  أو اسم مُدّعى.
+- الرحلات تنتهي صلاحيتها بعد 30 دقيقة لإتاحة الإيقاف المؤقت. الرحلات القديمة تُنظَّف في
+  دفعات محدودة. البدء السريع المتكرر، والأجساد كبيرة الحجم، وتوقيت الطيران غير الصالح،
+  وإعادة التشغيل غير المكتملة، والرحلات الأسرع من الزمن الحقيقي كلها تُرفض.
+- تحديث الاستخدام الواحد ورفع أفضل نتيجة يجريان في معاملة D1 واحدة. إعادة المحاولة
+  آمنة، والنتيجة الأقل لا تستبدل الأعلى.
+- طلبات التغيير تتطلب نفس المصدر، والردود الشخصية خاصة وغير مخزّنة مؤقتًا. لا تدخل أي
+  بيانات اعتماد إلى تخزين المتصفح.
 
-Replay verification is a casual-game integrity check, not bot prevention: a
-skilled script can produce a valid flight. There are no prizes or monetary stakes.
-Missing storage or a connection failure does not stop anonymous play. A signed-in
-player whose run could not be registered gets a clearly identified practice flight.
+التحقق بإعادة التشغيل فحص نزاهة للعبة عادية وليس منعًا للبوتات: سكربت ماهر يمكنه إنتاج
+رحلة صالحة. لا جوائز ولا رهانات مالية. غياب التخزين أو فشل الاتصال لا يوقف اللعب
+المجهول، واللاعب المسجّل الذي تعذّر تسجيل رحلته يحصل على رحلة تدريبية واضحة.
 
-## Customize
+## التخصيص
 
-- `src/game/render.ts`: bird, pipes, sky, clouds, hills, terrain and particles.
-  All artwork is code-native and resolution independent.
-- `src/game/physics.ts`: deterministic 120 Hz physics, seed generator, collision
-  geometry, course spacing and replay validation. Rendering and viewport size do
-  not change collision coordinates or scoring. A flight is capped at six minutes.
-- `src/main.ts`: UI states, controls, local best, auth status and leaderboard.
-- `src/style.css`: typography, colors, layout, and responsive breakpoints.
-- `src/game/sound.ts`: short synthesized sounds; no audio downloads.
-- `src/worker/index.ts`: auth wrapper, API, D1 schema and score persistence.
+- `src/game/render.ts`: الطائر والأنابيب والسماء والسحاب والتلال والأرض والجزيئات.
+  كل الرسم برمجي ولا يعتمد على دقة الشاشة.
+- `src/game/physics.ts`: فيزياء حتمية بتردد 120 هرتز، ومولّد البذرة، وهندسة التصادم،
+  وتباعد الأنابيب، والتحقق من إعادة التشغيل. حجم الرسم والنافذة لا يغيّران إحداثيات
+  التصادم ولا النقاط. الرحلة محدودة بست دقائق.
+- `src/main.ts`: حالات الواجهة والنصوص العربية، وأدوات التحكم، وأفضل نتيجة محلية، وحالة
+  الدخول، ولوحة المتصدرين.
+- `src/style.css`: الخطوط والألوان والتخطيط ونقاط التجاوب، ومتغيّرا الخطوط.
+- `src/game/sound.ts`: أصوات قصيرة مُولّدة؛ بلا ملفات صوتية.
+- `src/worker/index.ts`: غلاف المصادقة، وواجهة API، ومخطط D1، وحفظ النتائج ورسائل الخطأ
+  بالعربية.
 
-Changing physics changes replay verification too, so let in-progress flights
-finish before deploying a physics revision if preserving those scores matters.
+تغيير الفيزياء يغيّر التحقق من إعادة التشغيل أيضًا، لذا دع الرحلات الجارية تنتهي قبل نشر
+نسخة فيزياء جديدة إن كانت تلك النتائج مهمة.
 
-## Build and deployment
+## البناء والنشر
 
-`deploy.json` points to the built Worker and static assets for Freebuff Sites.
-`wrangler.jsonc` contains only a local placeholder D1 binding; a standalone
-Cloudflare preview should use a separate configuration with its own Worker name,
-real preview D1 binding, canonical origin, and registered public auth settings.
-Keep that preview identity outside the distributed template.
+يشير `deploy.json` إلى الـ Worker المبني والأصول الثابتة على Freebuff Sites.
+و`wrangler.jsonc` يحتوي ربط D1 محليًا فقط؛ وللمعاينة المستقلة على Cloudflare استخدم
+إعدادًا منفصلًا باسم Worker خاص به، وربط D1 حقيقي للمعاينة، والأصل المعتمد، وإعدادات
+مصادقة عامة مسجّلة. أبقِ هوية المعاينة خارج القالب الموزّع.
 
-This template's entry in `templates/templates.json` is source only. Publishing the
-R2 template catalogue is the production rollout and requires the owner's explicit
-approval. A preview deployment does not publish or update that catalogue.
+مدخل هذا القالب في `templates/templates.json` مصدر فقط. نشر كتالوج القوالب على R2 هو
+عملية الإنتاج ويحتاج موافقة صريحة من المالك. المعاينة لا تنشر الكتالوج ولا تحدّثه.
 
-Tests cover the deterministic simulation, collision boundaries, replay validation,
-anonymous access, account isolation, cross-origin refusal, rate limiting, expired
-runs, duplicate submissions, and best-score preservation using real in-memory
-SQLite behind the D1 interface. Live provider consent and sign-out still need a
-registered client and an authenticated creator account to verify end to end.
+تغطي الاختبارات المحاكاة الحتمية وحدود التصادم والتحقق من إعادة التشغيل والوصول المجهول
+وعزل الحسابات ورفض المصادر الأخرى وتحديد المعدل والرحلات المنتهية والتكرارات والحفاظ
+على أفضل نتيجة، على SQLite حقيقي في الذاكرة خلف واجهة D1. ما زال اختبار الموافقة الحيّة
+عند مزوّد الهوية وتسجيل الخروج يحتاج عميلًا مسجّلًا وحساب منشئ موثّقًا.
